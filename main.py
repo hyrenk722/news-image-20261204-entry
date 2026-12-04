@@ -3,9 +3,10 @@
 
 The image is drawn at build time (see the work dir) and shipped in this repo
 as entry.png: a 1024x1024 newspaper front page summing up Friday 4 December
-2026 — 34 audited world stories across 18 regions and 14 fields, with sources
+2026 — 26 audited world stories across 13 regions and 11 fields, with sources
 and status on every story. Every story was verified against its wire dateline
-/ local event date for 4 December 2026 (see NEWS-SOURCES.md in the work dir).
+/ local event date for 4 December 2026, year checked against the Dec 2025
+parallel run (see NEWS-SOURCES.md in the work dir).
 
 Stdlib only. No network, no image libraries, no system fonts. validate()
 checks the shipped file as a whole PNG (signature, chunk CRCs, IHDR first
