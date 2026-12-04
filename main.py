@@ -3,17 +3,19 @@
 
 The image is drawn at build time (see the work dir) and shipped in this repo
 as entry.png: a 1024x1024 newspaper front page summing up Friday 4 December
-2026 — 47 audited world stories across 26 regions and 14 fields, with sources
-and status on every story.
+2026 — 34 audited world stories across 18 regions and 14 fields, with sources
+and status on every story. Every story was verified against its wire dateline
+/ local event date for 4 December 2026 (see NEWS-SOURCES.md in the work dir).
 
 Stdlib only. No network, no image libraries, no system fonts. validate()
 checks the shipped file as a whole PNG (signature, chunk CRCs, IHDR first
 and exactly once, at least one non-empty IDAT, zlib image data that decodes
 to exactly the dimensions the header claims, size at most 1 MiB, dimensions
 at most 1024x1024); check_gate() calls it, writes the file to
-$MAKEFUN_OUTPUT_DIR/entry.png (default /output/entry.png), then re-reads the
-output and byte-compares it with the source. Any failure exits non-zero. The
-output directory is only ever created, never removed: on the grader it is a
+$MAKEFUN_OUTPUT_DIR/entry.png (default /output/entry.png; an empty
+MAKEFUN_OUTPUT_DIR falls back to /output), then re-reads the output and
+byte-compares it with the source. Any failure exits non-zero. The output
+directory is only ever created, never removed: on the grader it is a
 mount point.
 """
 import hashlib
@@ -51,6 +53,8 @@ def validate(data):
         end = pos + 8 + length + 4
         if end > len(data):
             return "truncated chunk " + ctype.decode("latin-1", "replace")
+        if pos == 8 and ctype != b"IHDR":
+            return "first chunk is not IHDR"
         payload = data[pos + 8:pos + 8 + length]
         (crc_stored,) = struct.unpack(">I", data[pos + 8 + length:end])
         crc = zlib.crc32(ctype)
@@ -108,7 +112,7 @@ def check_gate():
     error = validate(data)
     if error is not None:
         return fail(error)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
         os.makedirs(out_dir, exist_ok=True)
     except OSError as exc:
